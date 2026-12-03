@@ -5,6 +5,10 @@
             <a href="{{ .Permalink }}">{{ .Title }}</a>
             <small class="date"><time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format .Site.Params.date_format }}</time></small>
         </h1>
+        {{ with .Params.hoereinstieg }}
+        <p>{{ . }}</p>
+        <p><a href="#kapitel">Direkt zu den Kapiteln</a></p>
+        {{ end }}
     </header>
 
     <div class="content">
