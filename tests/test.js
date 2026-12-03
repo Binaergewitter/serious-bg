@@ -494,6 +494,15 @@ function testSocialTags() {
     }
 }
 
+function testHomeAndArchiveMetadata() {
+    const home = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
+    const archive = fs.readFileSync(path.join(PUBLIC_DIR, "archives/index.html"), "utf8");
+    assert(home.includes("<title>Binärgewitter – Deutschsprachiger Tech-Podcast</title>"), "Home has a German podcast title");
+    assert(archive.includes("<title>Alle Podcast-Folgen - Binärgewitter</title>"), "Archive has its own German title");
+    assert(/<meta name=["']?description["']? content="Binärgewitter ist ein deutschsprachiger Podcast/.test(home), "Home describes the show");
+    assert(/<meta name=["']?description["']? content="Alle Folgen von Binärgewitter im Archiv/.test(archive), "Archive describes the episode collection");
+}
+
 // Test 9b: <meta charset> must sit inside the first 1024 bytes of the document
 function testCharsetPosition() {
     console.log('\n🔤 Testing charset declaration position...');
@@ -757,6 +766,7 @@ async function runTests() {
     testListFeedsNotEmpty();
     testRSSNoEncodedSpaces();
     testSocialTags();
+    testHomeAndArchiveMetadata();
     testCharsetPosition();
     testRSSMetadata();
     testNginxConfig();
