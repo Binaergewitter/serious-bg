@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ if .IsPage }}{{ .Title }} - {{ end }}{{ .Site.Title }}</title>
+  <title>{{ if .IsHome }}{{ .Site.Params.home_title }}{{ else if .IsPage }}{{ .Title }} - {{ .Site.Title }}{{ else }}{{ .Site.Title }}{{ end }}</title>
 
   <script src="//cdnjs.cloudflare.com/ajax/libs/headjs/1.0.3/head.min.js"></script>
   <script>
@@ -28,8 +28,10 @@
   <link rel="alternate" type="application/json" title="{{ .Site.Title }} Suchindex (JSON)" href="{{ "index.json" | absURL }}" />
 
   {{ $metaDescription := .Site.Params.description }}
-  {{ with .Description }}
-  {{ $metaDescription = . | plainify | replaceRE "\\s+" " " | truncate 160 }}
+  {{ if .IsHome }}
+  {{ $metaDescription = .Site.Params.home_description }}
+  {{ else if .Description }}
+  {{ $metaDescription = .Description | plainify | replaceRE "\\s+" " " | truncate 160 }}
   {{ else }}
   {{ if .IsPage }}
   {{ with .Summary }}
@@ -39,6 +41,7 @@
   {{ end }}
   {{ $socialImage := "img/binaergewitter_logo_1400x1400.png" | absURL }}
   {{ $socialTitle := cond .IsPage .Title .Site.Title }}
+  {{ if .IsHome }}{{ $socialTitle = .Site.Params.home_title }}{{ end }}
 
   <meta property="og:site_name" content="{{ .Site.Title }}">
   <meta property="og:url" content="{{ .Permalink }}" />
