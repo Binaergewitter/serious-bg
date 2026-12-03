@@ -503,6 +503,15 @@ function testCharsetPosition() {
         `<meta charset> appears within the first 1024 bytes (at byte ${offset})`);
 }
 
+function testInitialStylesheets() {
+    const html = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
+    const head = html.split("</head>")[0];
+    for (const css of ["bootstrap-3.2.0/css/bootstrap.min.css", "css/iconfont/style.css", "css/pre.css", "css/github-ribbon.css", "css/navbar.css"]) {
+        assert(head.includes(`href=/${css}`) || head.includes(`href="/${css}"`), `Loads /${css} directly in the head`);
+        assert(fs.existsSync(path.join(PUBLIC_DIR, css)), `Serves /${css} locally`);
+    }
+}
+
 // Test 10: RSS Metadata (HTTPS and lastBuildDate)
 function testRSSMetadata() {
     console.log('\n📡 Testing RSS metadata...');
@@ -758,6 +767,7 @@ async function runTests() {
     testRSSNoEncodedSpaces();
     testSocialTags();
     testCharsetPosition();
+    testInitialStylesheets();
     testRSSMetadata();
     testNginxConfig();
     testLatestShow();

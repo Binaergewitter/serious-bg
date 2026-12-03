@@ -7,6 +7,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if .IsPage }}{{ .Title }} - {{ end }}{{ .Site.Title }}</title>
 
+  <link rel="stylesheet" href="{{ "bootstrap-3.2.0/css/bootstrap.min.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/iconfont/style.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/pre.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/github-ribbon.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/navbar.css" | relURL }}">
+
   <script src="//cdnjs.cloudflare.com/ajax/libs/headjs/1.0.3/head.min.js"></script>
   <script>
     head.js(
@@ -14,11 +20,6 @@
       { bootstrapCollapse: '//cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.2.0/js/collapse.min.js' },
       { podlove: {{ "podlove-web-player/embed.js" | relURL }} },
     )
-    head.load("//cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.2.0/css/bootstrap.min.css")
-    head.load({{ "css/iconfont/style.css" | relURL }})
-    head.load({{ "css/pre.css" | relURL }})
-    head.load({{ "css/github-ribbon.css" | relURL }})
-    head.load({{ "css/navbar.css" | relURL }})
   </script>
 
   <link rel="canonical" href="{{ .Permalink }}" />
