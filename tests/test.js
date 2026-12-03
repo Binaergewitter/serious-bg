@@ -212,6 +212,13 @@ function testNavigationLinks() {
     });
 }
 
+function testKeyboardNavigation() {
+    const html = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
+    assert(/<body[^>]*>\s*<a[^>]+href=["']?#hauptinhalt/.test(html), "Skip link is the first element in the body");
+    assert(/<main[^>]+id="?hauptinhalt"?[^>]+tabindex="?-1"?/.test(html), "Skip link targets a focusable main landmark");
+    assert(/<nav[^>]+aria-label="?Hauptnavigation"?/.test(html), "Main navigation landmark has a name");
+}
+
 // Test 5: Navigation links don't contain %20 or spaces
 function testNoEncodedSpaces() {
     console.log('\n🔗 Testing all HTML files for URL encoding issues...');
@@ -750,6 +757,7 @@ async function runTests() {
     testSearchIndex();
     testRSSFeeds();
     testNavigationLinks();
+    testKeyboardNavigation();
     testNoEncodedSpaces();
     testIssoComments();
     testRSSGUIDs();

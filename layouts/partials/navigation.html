@@ -1,15 +1,15 @@
-<nav class="navbar navbar-static-top navbar-default" role="navigation">
+<nav class="navbar navbar-static-top navbar-default" aria-label="Hauptnavigation">
     <div class="container">
         <div class="navbar-header">
-            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
-                <span class="sr-only">Toggle navigation</span>
+            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#hauptnavigation" aria-controls="hauptnavigation" aria-expanded="false">
+                <span class="sr-only">Menü ein- oder ausklappen</span>
                 <span class="icon-bar"></span>
                 <span class="icon-bar"></span>
                 <span class="icon-bar"></span>
             </button>
             <a class="navbar-brand visible-xs visible-sm" href="/">Binaergewitter</a>
         </div>
-        <div class="collapse navbar-collapse">
+        <div class="collapse navbar-collapse" id="hauptnavigation">
             <ul class="nav navbar-nav navbar-right">
                 <li>
                     <a href="/">Home</a>
@@ -41,6 +41,13 @@
 </nav>
 
 <script>
+    head.ready("bootstrapCollapse", function () {
+        const toggle = document.querySelector("[aria-controls=hauptnavigation]");
+        $("#hauptnavigation").on("shown.bs.collapse hidden.bs.collapse", function (event) {
+            toggle.setAttribute("aria-expanded", event.type === "shown");
+        });
+    });
+
     // Client-side is_live check
     async function checkLive() {
         try {
