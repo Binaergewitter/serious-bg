@@ -597,6 +597,23 @@ function testLatestShow() {
 }
 
 
+function testTopicGuides() {
+    const archive = fs.readFileSync(path.join(PUBLIC_DIR, "archives/index.html"), "utf8");
+    for (const topic of ["linux-open-source", "selfhosting-homelab"]) {
+        const route = `/themen/${topic}/`;
+        assert(archive.includes(route), `Archive links to ${route}`);
+        const guide = fs.readFileSync(path.join(PUBLIC_DIR, "themen", topic, "index.html"), "utf8");
+        const targets = [...new Set([...guide.matchAll(/href="?((?:\/\d{4}\/\d{2}\/\d{2}\/)[^" >]+)/g)].map(match => match[1]))];
+        assert(targets.length >= 3, `${topic} has at least three episode links`);
+        for (const target of targets) {
+            const [pathname, fragment] = target.split("#");
+            const episode = fs.readFileSync(path.join(PUBLIC_DIR, pathname, "index.html"), "utf8");
+            assert(!fragment || episode.includes(`id=${fragment}>`) || episode.includes(`id="${fragment}">`),
+                `${topic} points to an existing episode section at ${target}`);
+        }
+    }
+}
+
 // Test 13: Isso comments only on articles (not pages)
 function testIssoExclusion() {
     console.log('\n💬 Testing Isso exclusion on pages...');
@@ -772,6 +789,7 @@ async function runTests() {
     testNginxConfig();
     testLatestShow();
     testIssoExclusion();
+    testTopicGuides();
     testArticleFrontMatter();
     testTranscripts();
     testSprechzeit();
