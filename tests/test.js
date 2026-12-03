@@ -55,6 +55,14 @@ function assert(condition, message) {
     }
 }
 
+function testAccessibleNames() {
+    const home = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
+    assert(/<img class="?header-logo"? alt(?:="")?(?=\s|>)/.test(home), "Decorative header logo explicitly has empty alt text");
+    assert(/<input id="?search-input"?[^>]+aria-label="Folgen durchsuchen"/.test(home), "Episode search has a German accessible name");
+    const labels = [...home.matchAll(/aria-label="(Weiterlesen: [^"]+)"/g)].map(match => match[1]);
+    assert(labels.length > 1 && new Set(labels).size === labels.length, "Read-more links have distinct episode-specific names");
+}
+
 // Test 1: Search index is valid JSON
 function testSearchIndex() {
     console.log('\n📋 Testing search index...');
@@ -748,6 +756,7 @@ async function runTests() {
 
     // Run tests
     testSearchIndex();
+    testAccessibleNames();
     testRSSFeeds();
     testNavigationLinks();
     testNoEncodedSpaces();
