@@ -69,9 +69,5 @@
   {{- end -}}
 {{- end -}}
 {{- with $people -}}{{- $episode = merge $episode (dict "actor" .) -}}{{- end -}}
-{{- /* Transcript as a linked resource (not inline text). */ -}}
-{{- with $meta.transcript -}}
-  {{- $episode = merge $episode (dict "transcript" (dict "@type" "MediaObject" "contentUrl" . "encodingFormat" "application/json")) -}}
-{{- end -}}
 <script type="application/ld+json">{{ $episode | jsonify | safeJS }}</script>
 {{- end -}}
