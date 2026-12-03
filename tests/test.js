@@ -142,6 +142,27 @@ function testRSSFeeds() {
     });
 }
 
+function testEnclosureSizes() {
+    const mimeTypes = {
+        mp3: "audio/mpeg", ogg: "audio/ogg", opus: "audio/ogg", m4a: "audio/mp4",
+    };
+    for (const codec of Object.keys(mimeTypes)) {
+        const feed = fs.readFileSync(path.join(PUBLIC_DIR, "podcast_feed", "all", codec, "archive/rss.xml"), "utf8");
+        const enclosures = [...feed.matchAll(/<enclosure url="([^"]+)" length="(\d+)" type="([^"]+)"\s*\/>/g)];
+        assert(enclosures.length > 300 && enclosures.every(([, url, size, type]) =>
+            Number(size) > 0 && type === mimeTypes[new URL(url).pathname.split(".").pop()]),
+        `All ${codec} archive enclosures have a positive size and the correct MIME type`);
+    }
+    for (const [feed, file, size, type] of [
+        ["all/mp3", "2017-03-16.Binaergewitter.Talk.168.mp3", 74928269, "audio/mpeg"],
+        ["spezial/m4a", "2015-04-28.Binaergewitter.Spezial.6.m4a", 82465279, "audio/mp4"],
+    ]) {
+        const xml = fs.readFileSync(path.join(PUBLIC_DIR, "podcast_feed", feed, "archive/rss.xml"), "utf8");
+        assert(xml.includes(`<enclosure url="https://download.binaergewitter.de/${file}" length="${size}" type="${type}"`),
+            `Enclosure metadata matches verified file ${file}`);
+    }
+}
+
 // Test 3: Audio links are accessible (sample check)
 async function testAudioLinks() {
     console.log('\n🎵 Testing audio links (sample)...');
@@ -749,6 +770,7 @@ async function runTests() {
     // Run tests
     testSearchIndex();
     testRSSFeeds();
+    testEnclosureSizes();
     testNavigationLinks();
     testNoEncodedSpaces();
     testIssoComments();
