@@ -15,6 +15,7 @@ voices:
   ingo: true
   felix: true
   sebastian: true
+hoereinstieg: "Wie lassen sich LFP-Heimspeicher mit Home Assistant überwachen? Sebastian beschreibt, wie er Zellwerte über einen CAN-Analysator ausliest und warum die Spannung allein den Ladezustand nur begrenzt verrät."
 ---
 In dieser Folge sprechen wir über neue Geräte zum Wiederfinden verlegter Gegenstände und digitale Bilderrahmen mit verschlüsseltem Bildversand sowie selbst gehosteten Lösungen. Außerdem behandeln wir aktuelle Meldungen, KI-Datenbanken und lokale Modelle, Sicherheitslücken und die Frage, ob selbst gehostete Anwendungen öffentlich erreichbar sein sollten.
 Ein weiterer Schwerpunkt sind die Überwachung von Heimspeichern und die Bestimmung des Ladezustands von LFP-Akkus, einschließlich Sebastians Auslesen von Zellendaten mit Home Assistant und einem CAN-Analysator. Zum 3D-Druck sprechen wir über verschiedene Modelle und Projekte; weitere Themen sind ein selbst gedrucktes 10-Zoll-Rack, Reverse Engineering, schreibgeschützte Linux-Systeme und Generationeneinteilungen.
@@ -100,3 +101,7 @@ Ein weiterer Schwerpunkt sind die Überwachung von Heimspeichern und die Bestimm
 - [chimera vocal synth]( https://chimera-vocal-synth.vercel.app/ )
 
 ## Ende
+
+## Passend dazu
+
+- [Talk #389 über dynamische Strompreise und Dunkelflaute](/2026/11/11/binaergewitter-talk-number-389/#mimimi-der-woche)

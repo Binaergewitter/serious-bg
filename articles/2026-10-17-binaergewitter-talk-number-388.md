@@ -15,6 +15,7 @@ voices:
   ingo: true
   felix: true
   sebastian: false
+hoereinstieg: "Wie lebt eingestellte Open-Source-Software weiter? OpenCourant führt Siemens’ Open Radios als Fork fort, Klassik bringt die Oberfläche von KDE 3 auf Plasma 6."
 ---
 Wir sprechen über die Weiterentwicklung eingestellter Open-Source-Projekte, darunter OpenCourant als Fork von Siemens’ Open Radios und Classic zur Nachbildung von KDE 3. Weitere Themen sind die Geschäftsaufgabe des Elektronikversands Seegor, das Ende der Schaltsekunde und die Insolvenz von Character.AI.
 Ein Schwerpunkt liegt auf KI-Diensten, Datenschutz und den Risiken unausgereifter KI-Software. Außerdem geht es um lokale Modelle, Libreboot, einen geplanten Fritzbox-Werbefilter, KDE Plasma 6.8, Sicherheitslücken und Ingos Eindrücke vom Open Source Summit in Prag. Zum Abschluss sprechen wir unter anderem über VoxType, Klimapolitik sowie Empfehlungen zu RAW-Bildbearbeitung, Synthesizern und Home-Assistant-Dashboards.
@@ -82,3 +83,7 @@ Ein Schwerpunkt liegt auf KI-Diensten, Datenschutz und den Risiken unausgereifte
 - The 22nd #FrOSCon takes place on September 4–5, 2027, at Bonn-Rhein-Sieg University of Applied Sciences in Sankt Augustin!
 
 ## Ende
+
+## Passend dazu
+
+- [NixOS im Überblick](/2017/09/24/binaergewitter-spezial-7-nixos/)

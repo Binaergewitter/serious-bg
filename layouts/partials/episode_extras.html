@@ -5,7 +5,7 @@
 {{- if or $meta.chapters $meta.transcript -}}
 <section class="episode-meta">
   {{- with $meta.chapters }}
-  <details class="episode-chapters" open>
+  <details class="episode-chapters" id="kapitel" open>
     <summary><h2>Kapitel</h2></summary>
     <ol class="chapters">
       {{- range . }}
