@@ -197,13 +197,13 @@ function testNavigationLinks() {
         .replace(/<style[\s\S]*?<\/style>/gi, '');
 
     // Scan the whole page for internal hrefs
-    const hrefMatches = cleanContent.match(/href="([^"]+)"/g) || [];
+    const hrefMatches = cleanContent.matchAll(/\bhref=(?:"([^"]+)"|'([^']+)'|([^\s>]+))/g);
 
-    hrefMatches.forEach(hrefTag => {
-        const href = hrefTag.match(/href="([^"]+)"/)[1];
+    for (const match of hrefMatches) {
+        const href = match[1] || match[2] || match[3];
 
         // Skip absolute external links or special protocols
-        if (href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('irc:')) return;
+        if (href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('irc:') || href.startsWith('#')) continue;
 
         // Path to check
         let checkPath = href;
@@ -217,7 +217,14 @@ function testNavigationLinks() {
         const fullPath = path.join(PUBLIC_DIR, checkPath);
         assert(fs.existsSync(fullPath), `Navigation link "${href}" resolves to ${fullPath}`);
         console.log(`✅ Navigation link "${href}" exists`);
-    });
+    }
+}
+
+function testKeyboardNavigation() {
+    const html = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
+    assert(/<body[^>]*>\s*<a[^>]+href=["']?#hauptinhalt/.test(html), "Skip link is the first element in the body");
+    assert(/<main[^>]+id="?hauptinhalt"?[^>]+tabindex="?-1"?/.test(html), "Skip link targets a focusable main landmark");
+    assert(/<nav[^>]+aria-label="?Hauptnavigation"?/.test(html), "Main navigation landmark has a name");
 }
 
 // Test 5: Navigation links don't contain %20 or spaces
@@ -785,6 +792,7 @@ async function runTests() {
     testAccessibleNames();
     testRSSFeeds();
     testNavigationLinks();
+    testKeyboardNavigation();
     testNoEncodedSpaces();
     testIssoComments();
     testRSSGUIDs();

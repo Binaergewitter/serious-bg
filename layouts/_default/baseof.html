@@ -172,15 +172,30 @@
       margin-bottom: 14px;
     }
 
+    .skip-link:focus {
+      display: inline-block;
+      margin: 0.5em;
+      padding: 0.5em;
+      color: #fff;
+      background: #35550c;
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+
     .home-hero .btn-primary {
-      background-color: #7FAF1B;
-      border-color: #6f9918;
+      background-color: #4b690f;
+      border-color: #4b690f;
     }
 
     .home-hero .btn-primary:hover,
     .home-hero .btn-primary:focus {
-      background-color: #6f9918;
-      border-color: #5f8514;
+      background-color: #35550c;
+      border-color: #35550c;
+    }
+
+    .home-hero .btn-primary:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -4px;
     }
 
     .home-hero-platforms {
@@ -296,6 +311,7 @@
 </head>
 
 <body>
+  <a class="skip-link sr-only sr-only-focusable" href="#hauptinhalt">Zum Hauptinhalt</a>
   <a class="github-fork-ribbon left-top fixed ribbon-desktop-only" href="https://github.com/Binaergewitter/serious-bg"
     target="_blank" rel="noopener noreferrer" data-ribbon="Fix me on GitHub" title="Fix me on GitHub">Fix me on
     GitHub</a>
@@ -308,7 +324,7 @@
     <div class="row">
       {{ partial "sidebar.html" . }}
 
-      <div class="col-md-9">
+      <main class="col-md-9" id="hauptinhalt" tabindex="-1">
         <div class="row visible-md visible-lg">
           <div class="col-md-3">
             <img class="header-logo" alt="" src="{{"img/binaergewitter_logo.svg" | relURL }}">
@@ -323,7 +339,7 @@
         </div>
         <hr>
         {{ block "main" . }}{{ end }}
-      </div>
+      </main>
     </div>
   </div>
 
