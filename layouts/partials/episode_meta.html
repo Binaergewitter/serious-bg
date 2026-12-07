@@ -3,7 +3,8 @@
   the JSON-LD (schema.html) and the on-page rendering (single.html) stay in
   sync without each re-implementing the parsing. Fetched remote resources are
   cached by Hugo per build URL, so calling this alongside podcast_controls.html
-  on the same page does not double the network cost.
+  on the same page does not double the network cost. File sizes come from
+  Auphonic's JSON, or else from a HEAD request to the audio file.
 
   Returns:
     audioformats    map  front-matter audioformats (may be nil)
@@ -88,7 +89,22 @@
         {{- $fallback = int (.size | default 0) -}}
       {{- end -}}
     {{- end -}}
-    {{- $size = $size | default $fallback | default (index site.Data.enclosure_sizes $url) | default 0 -}}
+    {{- $size = $size | default $fallback -}}
+
+    {{- /* Older episodes have no size in Auphonic's JSON: ask the download
+          server with a HEAD request. A 404 (not uploaded yet) only warns,
+          other errors fail the build so no feed goes out with length 0. */ -}}
+    {{- if and (not $size) (hasPrefix $url "http") -}}
+      {{- with try (resources.GetRemote $url (dict "method" "HEAD")) -}}
+        {{- with .Err -}}
+          {{- errorf "episode_meta: HEAD %s failed: %s" $url . -}}
+        {{- else with .Value -}}
+          {{- $size = .Data.ContentLength -}}
+        {{- else -}}
+          {{- warnf "episode_meta: %s not found, enclosure size unknown" $url -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
     {{- $fileSizes = merge $fileSizes (dict $format $size) -}}
   {{- end -}}
 

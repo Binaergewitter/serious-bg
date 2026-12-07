@@ -85,7 +85,8 @@ title = "Binärgewitter"
 
 [security]
   [security.http]
-    methods = ["GET"]
+    # HEAD reads audio file sizes that Auphonic's JSON lacks (episode_meta.html).
+    methods = ["GET", "HEAD"]
     allowedHosts = ["download.binaergewitter.de"]
 
 # Remote files (Auphonic metadata, chapters, transcripts) are cached forever by
