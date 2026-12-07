@@ -521,13 +521,15 @@ function testRSSNoEncodedSpaces() {
 }
 
 function testSitemap() {
+    console.log('\n🗺️  Testing sitemap...');
     const sitemap = fs.readFileSync(path.join(PUBLIC_DIR, "sitemap.xml"), "utf8");
     const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
     assert(locations.length > 0 && locations.every(url => url.endsWith("/")), "Sitemap contains canonical HTML URLs");
     for (const route of ["", "archives/", "pages/abonnieren/"]) {
         const html = fs.readFileSync(path.join(PUBLIC_DIR, route, "index.html"), "utf8");
-        const canonical = html.match(/<link rel="?canonical"? href="?([^" >]+)/)[1];
-        assert(locations.includes(canonical), `Sitemap includes canonical URL for /${route}`);
+        // ?.[1]: a page without a canonical link should fail the assert, not crash the run.
+        const canonical = html.match(/<link rel="?canonical"? href="?([^" >]+)/)?.[1];
+        assert(canonical && locations.includes(canonical), `Sitemap includes canonical URL for /${route}`);
     }
     const home = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
     const subscribe = fs.readFileSync(path.join(PUBLIC_DIR, "pages/abonnieren/index.html"), "utf8");
