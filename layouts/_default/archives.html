@@ -1,6 +1,6 @@
 {{ define "main" }}
 <div class="archives">
-    <h1>Archives</h1>
+    <h1>{{ .Title }}</h1>
     {{ $pages := where .Site.RegularPages "Section" "post" }}
     <ul class="list-unstyled">
         {{ range $pages.GroupByDate "2006" }}

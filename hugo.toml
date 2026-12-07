@@ -13,6 +13,8 @@ title = "Binärgewitter"
   name = "Binärgewitter Team"
 
 [params]
+  home_title = "Binärgewitter – Deutschsprachiger Tech-Podcast"
+  home_description = "Binärgewitter ist ein deutschsprachiger Podcast über Linux, Open Source, Web und Netzkultur. Höre die aktuelle Folge oder stöbere im Archiv."
   author = "Binärgewitter Team"
   description = "Ein Podcast, der sich mit dem Web, Technologie und Open Source Software auseinander setzt."
   isso = true
