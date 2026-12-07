@@ -1,0 +1,17 @@
+{{- /*
+  Sizes in bytes of every file on download.binaergewitter.de, keyed by
+  filename, read from the server's nginx directory listing. One request
+  instead of one per audio file. Call it with partialCached, so the build
+  fetches and parses the listing only once.
+*/ -}}
+{{- $sizes := newScratch -}}
+{{- with try (resources.GetRemote "https://download.binaergewitter.de/") -}}
+  {{- with .Err -}}
+    {{- errorf "download_sizes: directory listing failed: %s" . -}}
+  {{- else with .Value -}}
+    {{- range findRESubmatch `<a href="([^"/]+)">[^<]*</a>\s+\S+\s+\S+\s+(\d+)` .Content -1 -}}
+      {{- $sizes.SetInMap "files" (index . 1) (int (index . 2)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return ($sizes.Get "files" | default dict) -}}
