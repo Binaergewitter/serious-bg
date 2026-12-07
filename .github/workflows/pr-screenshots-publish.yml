@@ -1,0 +1,98 @@
+name: Publish PR Frontpage Screenshots
+
+# Second half of pr-screenshots.yml. That workflow runs the PR's code with a
+# read-only token, because GitHub gives pull_request runs from forks no write
+# access. This one starts when it has finished and runs in this repository's
+# context with a write token: it pushes the two PNGs to the pr-previews branch
+# and posts the sticky comment. It never checks out or runs code from the PR,
+# it only copies the images, so the write token never meets untrusted code.
+#
+# GitHub only runs workflow_run workflows from the default branch, so changes
+# to this file only take effect once they are merged.
+on:
+  workflow_run:
+    workflows: ["PR Frontpage Screenshots"]
+    types: [completed]
+
+permissions:
+  contents: write        # push rendered PNGs to the pr-previews branch
+  pull-requests: write   # post/update the sticky comment
+  actions: read          # download the artifact of the other run
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    name: Publish frontpage screenshots
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    steps:
+      # The default branch, not the PR: only trusted scripts run here.
+      - uses: actions/checkout@v4
+
+      # workflow_run.pull_requests is empty for PRs from forks, so find the PR
+      # by its head commit. A run for an outdated commit finds no PR and stops,
+      # so a slow old run cannot overwrite newer screenshots.
+      - name: Find PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          number=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
+            --json number,headRefOid \
+            --jq ".[] | select(.headRefOid == \"$HEAD_SHA\") | .number" | head -n 1)
+          echo "PR for $HEAD_SHA: ${number:-none (outdated commit or closed PR)}"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - name: Download screenshots
+        if: steps.pr.outputs.number
+        uses: actions/download-artifact@v4
+        with:
+          name: frontpage-screenshots
+          path: screenshots
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      # The artifact was produced by PR code: accept only the two expected
+      # files, and only if they really are PNGs (a symlink fails this too).
+      - name: Check screenshots
+        if: steps.pr.outputs.number
+        run: |
+          for f in desktop mobile; do
+            type=$(file -b --mime-type "screenshots/$f.png")
+            if [ "$type" != image/png ]; then
+              echo "screenshots/$f.png is $type, not image/png"; exit 1
+            fi
+          done
+
+      - name: Publish screenshots to preview branch
+        id: publish
+        if: steps.pr.outputs.number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: bash .github/scripts/publish-screenshots.sh
+
+      - name: Comment on PR
+        if: steps.pr.outputs.number
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          number: ${{ steps.pr.outputs.number }}
+          header: frontpage-screenshots
+          message: |
+            ## 📸 Frontpage-Vorschau
+
+            Automatisch aus diesem PR gebaut (`hugo --minify`), Stand `${{ github.event.workflow_run.head_sha }}`.
+
+            <table>
+              <tr>
+                <td align="center"><strong>Desktop (1280 px)</strong></td>
+                <td align="center"><strong>Mobil (390 px)</strong></td>
+              </tr>
+              <tr>
+                <td valign="top"><a href="${{ steps.publish.outputs.desktop_url }}"><img src="${{ steps.publish.outputs.desktop_url }}" alt="Desktop-Vorschau" width="520"></a></td>
+                <td valign="top"><a href="${{ steps.publish.outputs.mobile_url }}"><img src="${{ steps.publish.outputs.mobile_url }}" alt="Mobil-Vorschau" width="220"></a></td>
+              </tr>
+            </table>
+
+            <sub>Bild anklicken für volle Auflösung. Mobil zeigt den sichtbaren Bereich (kein endloser Vollseiten-Screenshot). Aktualisiert sich bei jedem neuen Commit. Rohbilder auch als Workflow-Artefakt „frontpage-screenshots".</sub>

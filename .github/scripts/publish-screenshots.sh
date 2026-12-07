@@ -3,7 +3,7 @@
 # (pr-previews) so they can be embedded in the PR comment via raw URLs,
 # without cluttering main or the PR's own diff.
 #
-# Expects: GH_TOKEN, PR_NUMBER, GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_OUTPUT
+# Expects: GH_TOKEN, PR_NUMBER, HEAD_SHA (the PR commit), GITHUB_REPOSITORY, GITHUB_OUTPUT
 # and screenshots/{desktop,mobile}.png to exist.
 set -euo pipefail
 
@@ -39,7 +39,7 @@ cp screenshots/mobile.png "$DEST/mobile.png"
   cd "$TMP"
   git add -A
   if git -c user.name="$BOT_NAME" -c user.email="$BOT_EMAIL" \
-        commit -m "Screenshots for PR #${PR_NUMBER} (${GITHUB_SHA})"; then
+        commit -m "Screenshots for PR #${PR_NUMBER} (${HEAD_SHA})"; then
     git push origin "$BRANCH"
   else
     echo "No screenshot changes to commit"
@@ -50,8 +50,8 @@ cp screenshots/mobile.png "$DEST/mobile.png"
 # render rather than a stale cached raw image.
 RAW="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${BRANCH}/pr-${PR_NUMBER}"
 {
-  echo "desktop_url=${RAW}/desktop.png?sha=${GITHUB_SHA}"
-  echo "mobile_url=${RAW}/mobile.png?sha=${GITHUB_SHA}"
+  echo "desktop_url=${RAW}/desktop.png?sha=${HEAD_SHA}"
+  echo "mobile_url=${RAW}/mobile.png?sha=${HEAD_SHA}"
 } >> "$GITHUB_OUTPUT"
 
 rm -rf "$TMP"
