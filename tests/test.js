@@ -720,6 +720,10 @@ function testTranscripts() {
     const jsonCount = (rssContent.match(/<podcast:transcript url="[^"]+-speech\.json" type="application\/json"/g) || []).length;
     const vttCount = (rssContent.match(/<podcast:transcript url="[^"]+\.vtt" type="text\/vtt"/g) || []).length;
     assert(jsonCount > 0 && vttCount === jsonCount, `RSS offers a WebVTT transcript for every JSON transcript (${vttCount}/${jsonCount})`);
+    const episode = fs.readFileSync(path.join(PUBLIC_DIR, "2026/06/21/binaergewitter-talk-number-382/index.html"), "utf8");
+    const schema = JSON.parse(episode.match(/<script type=["']?application\/ld\+json["']?>(.*?)<\/script>/s)[1]);
+    assert(schema["@type"] === "PodcastEpisode" && !("transcript" in schema), "PodcastEpisode omits the unsupported transcript property");
+    assert(episode.includes(">Transkript (JSON)</a>") && episode.includes(">Transkript (WebVTT)</a>"), "Episode HTML still links both transcript formats");
 }
 
 // Main test runner
