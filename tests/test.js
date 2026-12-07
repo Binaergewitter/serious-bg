@@ -520,6 +520,20 @@ function testRSSNoEncodedSpaces() {
     });
 }
 
+function testSitemap() {
+    const sitemap = fs.readFileSync(path.join(PUBLIC_DIR, "sitemap.xml"), "utf8");
+    const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+    assert(locations.length > 0 && locations.every(url => url.endsWith("/")), "Sitemap contains canonical HTML URLs");
+    for (const route of ["", "archives/", "pages/abonnieren/"]) {
+        const html = fs.readFileSync(path.join(PUBLIC_DIR, route, "index.html"), "utf8");
+        const canonical = html.match(/<link rel="?canonical"? href="?([^" >]+)/)[1];
+        assert(locations.includes(canonical), `Sitemap includes canonical URL for /${route}`);
+    }
+    const home = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
+    const subscribe = fs.readFileSync(path.join(PUBLIC_DIR, "pages/abonnieren/index.html"), "utf8");
+    assert(home.includes("/podcast_feed/all/mp3/rss.xml") && subscribe.includes("/podcast_feed/all/mp3/rss.xml"), "Feed subscription links remain available");
+}
+
 // Test 9: Social tags in <head>
 function testSocialTags() {
     console.log('\n📱 Testing social meta tags...');
@@ -842,6 +856,7 @@ async function runTests() {
     testCategoryFeedScope();
     testListFeedsNotEmpty();
     testRSSNoEncodedSpaces();
+    testSitemap();
     testSocialTags();
     testCharsetPosition();
     testInitialStylesheets();
