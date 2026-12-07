@@ -28,7 +28,7 @@
 <script type="application/ld+json">{{ $website | jsonify | safeJS }}</script>
 <script type="application/ld+json">{{ $schema | jsonify | safeJS }}</script>
 {{- else if eq $page.Section "post" -}}
-{{- $meta := partial "episode_meta.html" (dict "page" $page) -}}
+{{- $meta := partialCached "episode_meta.html" (dict "page" $page) $page -}}
 {{- $episode := dict
   "@context" "https://schema.org"
   "@type" "PodcastEpisode"
@@ -49,13 +49,12 @@
 {{- end -}}
 {{- /* Every offered audio format as its own MediaObject. */ -}}
 {{- with $meta.audioformats -}}
-  {{- $mediaMime := dict "mp3" "audio/mpeg" "ogg" "audio/ogg" "opus" "audio/opus" "m4a" "audio/mp4" -}}
   {{- $media := slice -}}
   {{- range $fmt, $url := . -}}
     {{- $media = $media | append (dict
         "@type" "MediaObject"
         "contentUrl" $url
-        "encodingFormat" (index $mediaMime $fmt | default (printf "audio/%s" $fmt))) -}}
+        "encodingFormat" (index $meta.mimeTypes $fmt)) -}}
   {{- end -}}
   {{- with $media -}}{{- $episode = merge $episode (dict "associatedMedia" .) -}}{{- end -}}
 {{- end -}}

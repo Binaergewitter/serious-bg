@@ -153,13 +153,30 @@ function testEnclosureSizes() {
             Number(size) > 0 && type === mimeTypes[new URL(url).pathname.split(".").pop()]),
         `All ${codec} archive enclosures have a positive size and the correct MIME type`);
     }
-    for (const [feed, file, size, type] of [
-        ["all/mp3", "2017-03-16.Binaergewitter.Talk.168.mp3", 74928269, "audio/mpeg"],
-        ["spezial/m4a", "2015-04-28.Binaergewitter.Spezial.6.m4a", 82465279, "audio/mp4"],
+    for (const [feed, file, size, type, episode] of [
+        ["all/mp3", "2017-03-16.Binaergewitter.Talk.168.mp3", 74928269, "audio/mpeg",
+            "2017/03/18/binaergewitter-talk-number-168-jute-phone"],
+        ["spezial/m4a", "2015-04-28.Binaergewitter.Spezial.6.m4a", 82465279, "audio/mp4",
+            "2015/04/30/binaergewitter-spezial-number-6-programmiersprachen-2015"],
+        ["all/opus", "2025-09-29.Binaergewitter.Talk.367.mp3", 130976418, "audio/mpeg",
+            "2025/09/30/binaergewitter-talk-number-367-dabei"],
     ]) {
+        const url = `https://download.binaergewitter.de/${file}`;
         const xml = fs.readFileSync(path.join(PUBLIC_DIR, "podcast_feed", feed, "archive/rss.xml"), "utf8");
-        assert(xml.includes(`<enclosure url="https://download.binaergewitter.de/${file}" length="${size}" type="${type}"`),
+        assert(xml.includes(`<enclosure url="${url}" length="${size}" type="${type}"`),
             `Enclosure metadata matches verified file ${file}`);
+
+        const html = fs.readFileSync(path.join(PUBLIC_DIR, episode, "index.html"), "utf8");
+        const audio = html.match(/podlovePlayer\([^,]+,\s*\{"?audio"?:\s*(\[[^\]]*\])/);
+        const files = audio ? vm.runInNewContext(audio[1], {}, { timeout: 1000 }) : [];
+        const matches = files.filter(file => file.url === url);
+        assert(matches.length > 0 && matches.every(file => file.size === size && file.mimeType === type),
+            `Podlove uses the same media metadata for ${file}`);
+
+        const jsonLd = html.match(/<script type="?application\/ld\+json"?>(.*?)<\/script>/s);
+        const media = jsonLd ? JSON.parse(jsonLd[1]).associatedMedia.filter(file => file.contentUrl === url) : [];
+        assert(media.length > 0 && media.every(file => file.encodingFormat === type),
+            `JSON-LD uses the same MIME type for ${file}`);
     }
 }
 

@@ -1,7 +1,7 @@
 {{- /* Server-rendered chapter list and transcript link for an episode, so the
        episode structure and the pointer to the transcript are present in the
        HTML itself (readable by agents/crawlers without running the player JS). */ -}}
-{{- $meta := partial "episode_meta.html" (dict "page" .) -}}
+{{- $meta := partialCached "episode_meta.html" (dict "page" .) . -}}
 {{- if or $meta.chapters $meta.transcript -}}
 <section class="episode-meta">
   {{- with $meta.chapters }}
