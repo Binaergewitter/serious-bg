@@ -55,6 +55,14 @@ function assert(condition, message) {
     }
 }
 
+function testAccessibleNames() {
+    const home = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
+    assert(/<img class="?header-logo"? alt(?:="")?(?=\s|>)/.test(home), "Decorative header logo explicitly has empty alt text");
+    assert(/<input id="?search-input"?[^>]+aria-label="Folgen durchsuchen"/.test(home), "Episode search has a German accessible name");
+    const labels = [...home.matchAll(/aria-label="(Weiterlesen: [^"]+)"/g)].map(match => match[1]);
+    assert(labels.length > 1 && new Set(labels).size === labels.length, "Read-more links have distinct episode-specific names");
+}
+
 // Test 1: Search index is valid JSON
 function testSearchIndex() {
     console.log('\n📋 Testing search index...');
@@ -189,13 +197,13 @@ function testNavigationLinks() {
         .replace(/<style[\s\S]*?<\/style>/gi, '');
 
     // Scan the whole page for internal hrefs
-    const hrefMatches = cleanContent.match(/href="([^"]+)"/g) || [];
+    const hrefMatches = cleanContent.matchAll(/\bhref=(?:"([^"]+)"|'([^']+)'|([^\s>]+))/g);
 
-    hrefMatches.forEach(hrefTag => {
-        const href = hrefTag.match(/href="([^"]+)"/)[1];
+    for (const match of hrefMatches) {
+        const href = match[1] || match[2] || match[3];
 
         // Skip absolute external links or special protocols
-        if (href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('irc:')) return;
+        if (href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('irc:') || href.startsWith('#')) continue;
 
         // Path to check
         let checkPath = href;
@@ -209,7 +217,14 @@ function testNavigationLinks() {
         const fullPath = path.join(PUBLIC_DIR, checkPath);
         assert(fs.existsSync(fullPath), `Navigation link "${href}" resolves to ${fullPath}`);
         console.log(`✅ Navigation link "${href}" exists`);
-    });
+    }
+}
+
+function testKeyboardNavigation() {
+    const html = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
+    assert(/<body[^>]*>\s*<a[^>]+href=["']?#hauptinhalt/.test(html), "Skip link is the first element in the body");
+    assert(/<main[^>]+id="?hauptinhalt"?[^>]+tabindex="?-1"?/.test(html), "Skip link targets a focusable main landmark");
+    assert(/<nav[^>]+aria-label="?Hauptnavigation"?/.test(html), "Main navigation landmark has a name");
 }
 
 // Test 5: Navigation links don't contain %20 or spaces
@@ -503,6 +518,15 @@ function testCharsetPosition() {
         `<meta charset> appears within the first 1024 bytes (at byte ${offset})`);
 }
 
+function testInitialStylesheets() {
+    const html = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
+    const head = html.split("</head>")[0];
+    for (const css of ["bootstrap-3.2.0/css/bootstrap.min.css", "css/iconfont/style.css", "css/pre.css", "css/github-ribbon.css", "css/navbar.css"]) {
+        assert(head.includes(`href=/${css}`) || head.includes(`href="/${css}"`), `Loads /${css} directly in the head`);
+        assert(fs.existsSync(path.join(PUBLIC_DIR, css)), `Serves /${css} locally`);
+    }
+}
+
 // Test 10: RSS Metadata (HTTPS and lastBuildDate)
 function testRSSMetadata() {
     console.log('\n📡 Testing RSS metadata...');
@@ -587,6 +611,23 @@ function testLatestShow() {
     }
 }
 
+
+function testTopicGuides() {
+    const archive = fs.readFileSync(path.join(PUBLIC_DIR, "archives/index.html"), "utf8");
+    for (const topic of ["linux-open-source", "selfhosting-homelab"]) {
+        const route = `/themen/${topic}/`;
+        assert(archive.includes(route), `Archive links to ${route}`);
+        const guide = fs.readFileSync(path.join(PUBLIC_DIR, "themen", topic, "index.html"), "utf8");
+        const targets = [...new Set([...guide.matchAll(/href="?((?:\/\d{4}\/\d{2}\/\d{2}\/)[^" >]+)/g)].map(match => match[1]))];
+        assert(targets.length >= 3, `${topic} has at least three episode links`);
+        for (const target of targets) {
+            const [pathname, fragment] = target.split("#");
+            const episode = fs.readFileSync(path.join(PUBLIC_DIR, pathname, "index.html"), "utf8");
+            assert(!fragment || episode.includes(`id=${fragment}>`) || episode.includes(`id="${fragment}">`),
+                `${topic} points to an existing episode section at ${target}`);
+        }
+    }
+}
 
 // Test 13: Isso comments only on articles (not pages)
 function testIssoExclusion() {
@@ -752,8 +793,10 @@ async function runTests() {
 
     // Run tests
     testSearchIndex();
+    testAccessibleNames();
     testRSSFeeds();
     testNavigationLinks();
+    testKeyboardNavigation();
     testNoEncodedSpaces();
     testIssoComments();
     testRSSGUIDs();
@@ -762,10 +805,12 @@ async function runTests() {
     testRSSNoEncodedSpaces();
     testSocialTags();
     testCharsetPosition();
+    testInitialStylesheets();
     testRSSMetadata();
     testNginxConfig();
     testLatestShow();
     testIssoExclusion();
+    testTopicGuides();
     testArticleFrontMatter();
     testTranscripts();
     testSprechzeit();

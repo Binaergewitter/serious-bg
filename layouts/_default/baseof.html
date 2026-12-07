@@ -7,6 +7,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if .IsPage }}{{ .Title }} - {{ end }}{{ .Site.Title }}</title>
 
+  <link rel="stylesheet" href="{{ "bootstrap-3.2.0/css/bootstrap.min.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/iconfont/style.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/pre.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/github-ribbon.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/navbar.css" | relURL }}">
+
   <script src="//cdnjs.cloudflare.com/ajax/libs/headjs/1.0.3/head.min.js"></script>
   <script>
     head.js(
@@ -14,11 +20,6 @@
       { bootstrapCollapse: '//cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.2.0/js/collapse.min.js' },
       { podlove: {{ "podlove-web-player/embed.js" | relURL }} },
     )
-    head.load("//cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.2.0/css/bootstrap.min.css")
-    head.load({{ "css/iconfont/style.css" | relURL }})
-    head.load({{ "css/pre.css" | relURL }})
-    head.load({{ "css/github-ribbon.css" | relURL }})
-    head.load({{ "css/navbar.css" | relURL }})
   </script>
 
   <link rel="canonical" href="{{ .Permalink }}" />
@@ -171,15 +172,30 @@
       margin-bottom: 14px;
     }
 
+    .skip-link:focus {
+      display: inline-block;
+      margin: 0.5em;
+      padding: 0.5em;
+      color: #fff;
+      background: #35550c;
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+
     .home-hero .btn-primary {
-      background-color: #7FAF1B;
-      border-color: #6f9918;
+      background-color: #4b690f;
+      border-color: #4b690f;
     }
 
     .home-hero .btn-primary:hover,
     .home-hero .btn-primary:focus {
-      background-color: #6f9918;
-      border-color: #5f8514;
+      background-color: #35550c;
+      border-color: #35550c;
+    }
+
+    .home-hero .btn-primary:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -4px;
     }
 
     .home-hero-platforms {
@@ -295,6 +311,7 @@
 </head>
 
 <body>
+  <a class="skip-link sr-only sr-only-focusable" href="#hauptinhalt">Zum Hauptinhalt</a>
   <a class="github-fork-ribbon left-top fixed ribbon-desktop-only" href="https://github.com/Binaergewitter/serious-bg"
     target="_blank" rel="noopener noreferrer" data-ribbon="Fix me on GitHub" title="Fix me on GitHub">Fix me on
     GitHub</a>
@@ -307,10 +324,10 @@
     <div class="row">
       {{ partial "sidebar.html" . }}
 
-      <div class="col-md-9">
+      <main class="col-md-9" id="hauptinhalt" tabindex="-1">
         <div class="row visible-md visible-lg">
           <div class="col-md-3">
-            <img class="header-logo" src="{{"img/binaergewitter_logo.svg" | relURL }}">
+            <img class="header-logo" alt="" src="{{"img/binaergewitter_logo.svg" | relURL }}">
           </div>
           <div class="col-md-9" style="padding-top:20px">
             <div class="site-heading">
@@ -322,7 +339,7 @@
         </div>
         <hr>
         {{ block "main" . }}{{ end }}
-      </div>
+      </main>
     </div>
   </div>
 

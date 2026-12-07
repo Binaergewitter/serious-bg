@@ -45,7 +45,7 @@
         {{ $page.Summary | replaceRE "<h1" "<h2" | replaceRE "</h1>" "</h2>" | safeHTML }}
         {{ end }}
 
-        <p><a href="{{ $page.Permalink }}">Weiterlesen...</a></p>
+        <p><a href="{{ $page.Permalink }}" aria-label="Weiterlesen: {{ $page.Title }}">Weiterlesen…</a></p>
 
         {{ if $page.Params.audioformats }}
         {{ partial "podcast_controls.html" $page }}

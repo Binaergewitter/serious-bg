@@ -84,7 +84,7 @@ Das Wort kommt aus dem Lateinischen und bedeutet „Edelstein“ (englisch: gem)
 - [AI agenten bei Fedora]( https://lwn.net/Articles/1077035/ )
 - [Audacity Feature Survey]( https://audacityteam.org/survey )
 - [EVB-IT Reform: Open Source als Regelfall bei öffentlicher Beschaffung](https://www.heise.de/hintergrund/Erneuerung-der-Vertragsmuster-fuer-IT-Beschaffung-Open-Source-als-Regelfall-11300824.html)
-  - [Abrufbar]( evb-it.gov.de )
+  - [Aktuelle EVB-IT-Vertragsmuster](https://evb-it.gov.de/)
 - [Digitale Souveränität: Frankreich ersetzt 25 millionen Win durch Linux]( https://www.assetware-technology.com/de/frankreich-ersetzt-25-millionen-windows-rechner-durch-linux-eine-detaillierte-ubersicht-uber-den-wechsel/ )
 
 ## Themen
