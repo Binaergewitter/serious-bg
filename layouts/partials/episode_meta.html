@@ -14,6 +14,8 @@
     durationIso     str  ISO-8601 duration, e.g. "PT2H23M13S" ("" if unknown)
     durationHms     str  the same as "02:23:13" ("00:00:00" if unknown)
     fileSizes       map  bytes per audio format, e.g. { mp3: 123 } (empty if unknown)
+    mimeTypes       map  MIME types per offered audio format
+    feedDurations   map  Auphonic duration strings per offered audio format
     episodeNumber   str  parsed from a "#123" in the title ("" if none)
 */ -}}
 {{- $page := .page -}}
@@ -24,6 +26,8 @@
 {{- $durationIso := "" -}}
 {{- $durationHms := "00:00:00" -}}
 {{- $fileSizes := dict -}}
+{{- $mimeTypes := dict -}}
+{{- $feedDurations := dict -}}
 {{- $episodeNumber := "" -}}
 
 {{- /* Episode number from the title, e.g. "Binärgewitter Talk #384: …" -> 384 */ -}}
@@ -33,36 +37,59 @@
 {{- end -}}
 
 {{- if $audio -}}
-  {{- $firstFormat := "" -}}
   {{- $firstUrl := "" -}}
-  {{- range $k, $v := $audio -}}
-    {{- if eq $firstFormat "" -}}{{- $firstFormat = $k -}}{{- $firstUrl = $v -}}{{- end -}}
-  {{- end -}}
+  {{- $types := dict "mp3" "audio/mpeg" "ogg" "audio/ogg" "opus" "audio/ogg" "m4a" "audio/mp4" -}}
+  {{- $metadata := dict -}}
+  {{- range $format, $url := $audio -}}
+    {{- if not $url -}}{{- continue -}}{{- end -}}
+    {{- $filename := path.Base (urls.Parse $url).Path -}}
+    {{- $extension := path.Ext $filename | strings.TrimPrefix "." | lower -}}
+    {{- $codec := $extension | default $format -}}
+    {{- $mimeTypes = merge $mimeTypes (dict $format (index $types $codec | default "application/octet-stream")) -}}
 
-  {{- /* Metadata JSON sits next to the audio (…mp3 -> …json) and carries length. */ -}}
-  {{- $metaUrl := $firstUrl -}}
-  {{- range slice "mp3" "ogg" "opus" "m4a" -}}
-    {{- $metaUrl = replace $metaUrl (printf ".%s" .) ".json" -}}
-  {{- end -}}
-  {{- if hasPrefix $metaUrl "http" -}}
-    {{- with resources.GetRemote $metaUrl -}}
-      {{- with .Content -}}
-        {{- $meta := . | transform.Unmarshal -}}
-        {{- if and (reflect.IsMap $meta) $meta.length -}}
-          {{- $durationSeconds = int (math.Floor $meta.length) -}}
-          {{- $h := int (math.Floor (div $durationSeconds 3600)) -}}
-          {{- $mm := int (math.Floor (div (math.Mod $durationSeconds 3600) 60)) -}}
-          {{- $ss := int (math.Mod $durationSeconds 60) -}}
-          {{- $durationIso = printf "PT%dH%dM%dS" $h $mm $ss -}}
-          {{- $durationHms = printf "%02d:%02d:%02d" $h $mm $ss -}}
-        {{- end -}}
-        {{- if reflect.IsMap $meta -}}
-          {{- range $meta.output_files -}}
-            {{- $fileSizes = merge $fileSizes (dict .ending (.size | default 0)) -}}
+    {{- /* Read each sidecar once, even when several formats share it. */ -}}
+    {{- $metaUrl := replaceRE `\.(mp3|ogg|opus|m4a)$` ".json" $url -}}
+    {{- if not (isset $metadata $metaUrl) -}}
+      {{- $meta := dict -}}
+      {{- if and (ne $metaUrl $url) (hasPrefix $metaUrl "http") -}}
+        {{- with resources.GetRemote $metaUrl -}}
+          {{- with .Content -}}
+            {{- $parsed := . | transform.Unmarshal -}}
+            {{- if reflect.IsMap $parsed -}}{{- $meta = $parsed -}}{{- end -}}
           {{- end -}}
         {{- end -}}
       {{- end -}}
+      {{- $metadata = merge $metadata (dict $metaUrl $meta) -}}
     {{- end -}}
+    {{- $meta := index $metadata $metaUrl -}}
+    {{- if not $firstUrl -}}
+      {{- $firstUrl = $url -}}
+      {{- with $meta.length -}}
+        {{- $durationSeconds = int (math.Floor .) -}}
+        {{- $h := div $durationSeconds 3600 -}}
+        {{- $m := mod (div $durationSeconds 60) 60 -}}
+        {{- $s := mod $durationSeconds 60 -}}
+        {{- $durationIso = printf "PT%dH%dM%dS" $h $m $s -}}
+        {{- $durationHms = printf "%02d:%02d:%02d" $h $m $s -}}
+      {{- end -}}
+    {{- end -}}
+    {{- with $meta.length_timestring -}}
+      {{- $feedDurations = merge $feedDurations (dict $format (index (split . ".") 0)) -}}
+    {{- end -}}
+
+    {{- /* Auphonic may still use the filename from before an episode rename.
+          In that case prefer the first full-size output of the actual codec. */ -}}
+    {{- $size := 0 -}}
+    {{- $fallback := 0 -}}
+    {{- range $meta.output_files -}}
+      {{- if eq .filename $filename -}}
+        {{- $size = int (.size | default 0) -}}
+      {{- else if and (not $fallback) (eq .ending $codec) (not (in (.filename | default "") "-low.")) -}}
+        {{- $fallback = int (.size | default 0) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $size = $size | default $fallback | default (index site.Data.enclosure_sizes $url) | default 0 -}}
+    {{- $fileSizes = merge $fileSizes (dict $format $size) -}}
   {{- end -}}
 
   {{- /* Chapters live in a sidecar …chapters.txt ("HH:MM:SS.mmm Title" lines). */ -}}
@@ -104,4 +131,6 @@
       "durationIso" $durationIso
       "durationHms" $durationHms
       "fileSizes" $fileSizes
+      "mimeTypes" $mimeTypes
+      "feedDurations" $feedDurations
       "episodeNumber" $episodeNumber) -}}

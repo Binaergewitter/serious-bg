@@ -7,7 +7,7 @@
     config   map  the player's settings (podlove_config.html)
 */ -}}
 {{- $page := . -}}
-{{- $meta := partial "episode_meta.html" (dict "page" $page) -}}
+{{- $meta := partialCached "episode_meta.html" (dict "page" $page) $page -}}
 
 {{- $contributors := slice -}}
 {{- range $voice, $val := $page.Params.voices -}}
@@ -22,7 +22,7 @@
 {{- range $format, $url := $meta.audioformats -}}
   {{- $audio = $audio | append (dict
         "url" $url
-        "mimeType" (printf "audio/%s" $format)
+        "mimeType" (index $meta.mimeTypes $format)
         "size" (index $meta.fileSizes $format | default 0)
         "title" (printf "Audio %s" $format)) -}}
 {{- end -}}

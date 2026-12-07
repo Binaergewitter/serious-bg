@@ -57,42 +57,9 @@
         {{ end }}
         {{ $url := index $audioFormats $firstFormat }}
         
-        {{ $metaUrl := replace $url (printf ".%s" $firstFormat) ".json" }}
-        {{ $meta := "" }}
-        {{ with resources.GetRemote $metaUrl }}
-          {{ with .Content }}
-            {{ $meta = . | transform.Unmarshal }}
-          {{ end }}
-        {{ end }}
-        
-        {{ $duration := "00:00:00" }}
-        {{ $size := 0 }}
-        {{ $filename := path.Base $url }}
-        {{ if $meta }}
-          {{ if reflect.IsMap $meta }}
-            {{ with index $meta "length_timestring" }}
-              {{ $duration = index (split . ".") 0 }}
-            {{ end }}
-            {{/* Prefer the exact filename. Auphonic's JSON can still carry the
-                 pre-rename date in its filenames, so fall back to the first
-                 full-size (not "-low") output of the same format. */}}
-            {{ $fallback := 0 }}
-            {{ range index $meta "output_files" }}
-              {{ if eq (index . "filename") $filename }}
-                {{ $size = index . "size" | default 0 }}
-              {{ else if and (eq $fallback 0) (eq (index . "ending") $firstFormat) (not (in (index . "filename" | default "") "-low.")) }}
-                {{ $fallback = index . "size" | default 0 }}
-              {{ end }}
-            {{ end }}
-            {{ if eq $size 0 }}{{ $size = $fallback }}{{ end }}
-          {{ end }}
-        {{ end }}
-
-        {{ $mimeType := cond (eq $firstFormat "mp3") "audio/mpeg" (printf "audio/%s" $firstFormat) }}
-        {{/* int, not printf "%.0f": size is a float from JSON but an int (0)
-             when unknown, and %.0f on an int renders as "%!f(int=0)". */}}
-        <enclosure url="{{ $url }}" length="{{ int $size }}" type="{{ $mimeType }}" />
-        <itunes:duration>{{ $duration }}</itunes:duration>
+        {{ $meta := partialCached "episode_meta.html" (dict "page" .) . }}
+        <enclosure url="{{ $url }}" length="{{ index $meta.fileSizes $firstFormat | default 0 }}" type="{{ index $meta.mimeTypes $firstFormat }}" />
+        <itunes:duration>{{ index $meta.feedDurations $firstFormat | default "00:00:00" }}</itunes:duration>
         {{ with partial "transcript_vtt.html" .Params.transcript }}<podcast:transcript url="{{ . }}" type="text/vtt" />{{ end }}
         {{ with .Params.transcript }}<podcast:transcript url="{{ . }}" type="application/json" />{{ end }}
 
