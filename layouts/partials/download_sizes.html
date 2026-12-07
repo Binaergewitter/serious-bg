@@ -1,0 +1,21 @@
+{{- /*
+  Sizes in bytes of every file on download.binaergewitter.de, keyed by
+  filename, read from the server's nginx directory listing. One request
+  instead of one per audio file. Call it with partialCached, so the build
+  fetches and parses the listing only once. If the listing is unavailable,
+  this returns an empty map and episode_meta.html falls back to HEAD requests,
+  which fail the build if the server itself is down.
+*/ -}}
+{{- $sizes := newScratch -}}
+{{- with try (resources.GetRemote "https://download.binaergewitter.de/") -}}
+  {{- with .Err -}}
+    {{- warnf "download_sizes: directory listing failed, using HEAD requests: %s" . -}}
+  {{- else with .Value -}}
+    {{- range findRESubmatch `<a href="([^"/]+)">[^<]*</a>\s+\S+\s+\S+\s+(\d+)` .Content -1 -}}
+      {{- $sizes.SetInMap "files" (index . 1) (int (index . 2)) -}}
+    {{- end -}}
+  {{- else -}}
+    {{- warnf "download_sizes: directory listing not found, using HEAD requests" -}}
+  {{- end -}}
+{{- end -}}
+{{- return ($sizes.Get "files" | default dict) -}}

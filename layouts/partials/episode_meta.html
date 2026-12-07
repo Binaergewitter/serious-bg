@@ -3,7 +3,8 @@
   the JSON-LD (schema.html) and the on-page rendering (single.html) stay in
   sync without each re-implementing the parsing. Fetched remote resources are
   cached by Hugo per build URL, so calling this alongside podcast_controls.html
-  on the same page does not double the network cost.
+  on the same page does not double the network cost. File sizes come from
+  the download server's directory listing (download_sizes.html).
 
   Returns:
     audioformats    map  front-matter audioformats (may be nil)
@@ -77,18 +78,25 @@
       {{- $feedDurations = merge $feedDurations (dict $format (index (split . ".") 0)) -}}
     {{- end -}}
 
-    {{- /* Auphonic may still use the filename from before an episode rename.
-          In that case prefer the first full-size output of the actual codec. */ -}}
+    {{- /* Sizes come from the server's directory listing. A file uploaded after
+          the listing was cached gets a HEAD request. A 404 (not uploaded yet)
+          only warns, other errors fail the build so no feed goes out with
+          length 0. */ -}}
     {{- $size := 0 -}}
-    {{- $fallback := 0 -}}
-    {{- range $meta.output_files -}}
-      {{- if eq .filename $filename -}}
-        {{- $size = int (.size | default 0) -}}
-      {{- else if and (not $fallback) (eq .ending $codec) (not (in (.filename | default "") "-low.")) -}}
-        {{- $fallback = int (.size | default 0) -}}
+    {{- if hasPrefix $url "https://download.binaergewitter.de/" -}}
+      {{- $size = index (partialCached "download_sizes.html" "") $filename | default 0 -}}
+    {{- end -}}
+    {{- if and (not $size) (hasPrefix $url "http") -}}
+      {{- with try (resources.GetRemote $url (dict "method" "HEAD")) -}}
+        {{- with .Err -}}
+          {{- errorf "episode_meta: HEAD %s failed: %s" $url . -}}
+        {{- else with .Value -}}
+          {{- $size = .Data.ContentLength -}}
+        {{- else -}}
+          {{- warnf "episode_meta: %s not found, enclosure size unknown" $url -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
-    {{- $size = $size | default $fallback | default (index site.Data.enclosure_sizes $url) | default 0 -}}
     {{- $fileSizes = merge $fileSizes (dict $format $size) -}}
   {{- end -}}
 
