@@ -17,10 +17,14 @@ this file covers what you need to change the code safely.
   `node tests/test.js`. On `main` it deploys with `flyctl deploy --remote-only`. It also runs a
   **nightly cron at 04:17 UTC** plus `workflow_dispatch`, both with `--no-cache`, so the Sprechzeit
   numbers pick up corrected transcripts without a new commit.
-- **PR screenshots** (`.github/workflows/pr-screenshots.yml`, `.github/scripts/`): every PR builds
-  the site and runs Playwright to capture the front page at desktop (1280px, full page) and mobile
-  (390px, viewport only). The images go to the orphan branch `pr-previews` and appear in a sticky
-  PR comment. This only works for same-repo PRs, not forks.
+- **PR screenshots** (`.github/workflows/pr-screenshots.yml`, `pr-screenshots-publish.yml`,
+  `.github/scripts/`): every PR builds the site and runs Playwright to capture the front page at
+  desktop (1280px, full page) and mobile (390px, viewport only). The images go to the orphan branch
+  `pr-previews` and appear in a sticky PR comment. This works for PRs from forks too: the first
+  workflow runs the PR's code with a read-only token and uploads an artifact. The second one
+  (`workflow_run`) runs no PR code, finds the PR by its head commit, checks that both files are
+  PNGs, and publishes them with a write token. GitHub runs `workflow_run` workflows only from
+  `main`, so changes to the second one take effect only after merging.
 
 ## Commands
 
