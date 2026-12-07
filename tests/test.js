@@ -189,13 +189,13 @@ function testNavigationLinks() {
         .replace(/<style[\s\S]*?<\/style>/gi, '');
 
     // Scan the whole page for internal hrefs
-    const hrefMatches = cleanContent.match(/href="([^"]+)"/g) || [];
+    const hrefMatches = cleanContent.matchAll(/\bhref=(?:"([^"]+)"|'([^']+)'|([^\s>]+))/g);
 
-    hrefMatches.forEach(hrefTag => {
-        const href = hrefTag.match(/href="([^"]+)"/)[1];
+    for (const match of hrefMatches) {
+        const href = match[1] || match[2] || match[3];
 
         // Skip absolute external links or special protocols
-        if (href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('irc:')) return;
+        if (href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('irc:') || href.startsWith('#')) continue;
 
         // Path to check
         let checkPath = href;
@@ -209,7 +209,7 @@ function testNavigationLinks() {
         const fullPath = path.join(PUBLIC_DIR, checkPath);
         assert(fs.existsSync(fullPath), `Navigation link "${href}" resolves to ${fullPath}`);
         console.log(`✅ Navigation link "${href}" exists`);
-    });
+    }
 }
 
 function testKeyboardNavigation() {
