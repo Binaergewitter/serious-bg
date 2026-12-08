@@ -12,3 +12,7 @@ vendor/
 
 # Test artifacts
 *.log
+
+# Python
+__pycache__/
+*.pyc
