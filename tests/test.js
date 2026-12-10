@@ -746,6 +746,19 @@ function testArticleFrontMatter() {
     );
 }
 
+function testEpisodeListeningGuides() {
+    const pilots = [
+        ["2026/10/17", 388, "Wie lebt eingestellte Open-Source-Software weiter?"],
+        ["2026/11/11", 389, "Wie setzt Sebastian KI beim Programmieren ein?"],
+        ["2026/11/24", 390, "Wie lassen sich LFP-Heimspeicher mit Home Assistant überwachen?"],
+    ];
+    for (const [date, number, question] of pilots) {
+        const html = fs.readFileSync(path.join(PUBLIC_DIR, date, `binaergewitter-talk-number-${number}`, "index.html"), "utf8");
+        assert(html.includes(question) && html.includes(">Passend dazu</h2>"), `Episode ${number} has an editorial guide and related episodes`);
+        assert(/href="?#kapitel"?/.test(html) && /id="?kapitel"?/.test(html), `Episode ${number} links directly to the server-rendered chapters`);
+    }
+}
+
 // Test: Every episode with audio links its own transcript, and feeds offer WebVTT
 function testTranscripts() {
     console.log('\n📜 Testing transcripts...');
@@ -878,6 +891,7 @@ async function runTests() {
     testIssoExclusion();
     testTopicGuides();
     testArticleFrontMatter();
+    testEpisodeListeningGuides();
     testTranscripts();
     testSprechzeit();
     await testAudioLinks();
