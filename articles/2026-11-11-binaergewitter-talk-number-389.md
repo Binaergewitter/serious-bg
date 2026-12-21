@@ -15,6 +15,7 @@ voices:
   ingo: true
   felix: true
   sebastian: true
+hoereinstieg: "Wie setzt Sebastian KI beim Programmieren ein? Er gibt dem Modell Regeln für den Coding-Stil und lässt Tests und Implementierung in getrennten Schritten erstellen."
 ---
 In dieser Ausgabe sprechen wir über den Einsatz von KI in Technik und Open-Source-Projekten, neue Podcast-Statistiken sowie den Tod bekannter Persönlichkeiten. Außerdem geht es um veraltete Systeme, offene soziale Netzwerke, Datenschutz und Sicherheitslücken in verschiedenen Diensten und Geräten.
 Wir diskutieren auch Smart-TVs, 3D-Druck, dynamische Strompreise und mögliche Folgen einer Dunkelflaute. Zum Schluss stellen wir Websites und Programme für Spielwelten, Audioverwaltung, Cloud-Preisvergleiche und das Einbrennen von Bildern auf CDs und DVDs vor.
@@ -98,3 +99,7 @@ Wir diskutieren auch Smart-TVs, 3D-Druck, dynamische Strompreise und mögliche F
 - [DiskImageStudio]( https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio )
 
 ## Ende
+
+## Passend dazu
+
+- [Talk #388 über KI-Werkzeuge wie AI4JVM](/2026/10/17/binaergewitter-talk-number-388/#ai-der-woche)
