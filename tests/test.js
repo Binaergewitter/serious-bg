@@ -15,6 +15,8 @@ const path = require('path');
 const https = require('https');
 const http = require('http');
 const vm = require('vm');
+const os = require('os');
+const { execFileSync } = require('child_process');
 
 // Test configuration
 const PUBLIC_DIR = path.join(__dirname, '../public');
@@ -644,14 +646,74 @@ function testArticleFrontMatter() {
 
 function testEpisodeListeningGuides() {
     const pilots = [
-        ["2026/10/17", 388, "Wie lebt eingestellte Open-Source-Software weiter?"],
-        ["2026/11/11", 389, "Wie setzt Sebastian KI beim Programmieren ein?"],
-        ["2026/11/24", 390, "Wie lassen sich LFP-Heimspeicher mit Home Assistant überwachen?"],
+        ["2026/10/17", 388, "Wie lebt eingestellte Open-Source-Software weiter?", "/2017/09/24/binaergewitter-spezial-7-nixos/"],
+        ["2026/11/11", 389, "Wie setzt Sebastian KI beim Programmieren ein?", "/2026/10/17/binaergewitter-talk-number-388/#ai-der-woche"],
+        ["2026/11/24", 390, "Wie lassen sich LFP-Heimspeicher mit Home Assistant überwachen?", "/2026/11/11/binaergewitter-talk-number-389/#mimimi-der-woche"],
     ];
-    for (const [date, number, question] of pilots) {
+    for (const [date, number, question, related] of pilots) {
         const html = fs.readFileSync(path.join(PUBLIC_DIR, date, `binaergewitter-talk-number-${number}`, "index.html"), "utf8");
         assert(html.includes(question) && html.includes(">Passend dazu</h2>"), `Episode ${number} has an editorial guide and related episodes`);
-        assert(/href="?#kapitel"?/.test(html) && /id="?kapitel"?/.test(html), `Episode ${number} links directly to the server-rendered chapters`);
+        assert(/\shref=(?:"#kapitel"|'#kapitel'|#kapitel(?=[\s>]))/.test(html) && /\sid=(?:"kapitel"|'kapitel'|kapitel(?=[\s>]))/.test(html), `Episode ${number} links directly to the server-rendered chapters`);
+        const [pathname, fragment] = related.split("#");
+        const target = fs.readFileSync(path.join(PUBLIC_DIR, pathname, "index.html"), "utf8");
+        const links = [...html.matchAll(/\shref=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)].map(match => match[1] ?? match[2] ?? match[3]);
+        const ids = [...target.matchAll(/\sid=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)].map(match => match[1] ?? match[2] ?? match[3]);
+        assert(links.includes(related) && (!fragment || ids.includes(fragment)), `Episode ${number} links to the expected existing archive section ${related}`);
+    }
+}
+
+function testListeningGuideMutations() {
+    for (const [name, mutate] of [
+        ["wrong chapter ID", html => html.replace(/id=("?)kapitel\1(?=[\s>])/g, 'id="kapitel-falsch"')],
+        ["missing archive links", html => html.replace(/href=("?)(\/\d{4}\/[^" >]+)\1/g, 'href="#missing"')],
+        ["changed archive fragments", html => html.replace(/#(?:ai|mimimi)-der-woche/g, '#missing')],
+        ["missing target fragments", html => html.replace(/id=("?)(?:ai|mimimi)-der-woche\1(?=[\s>])/g, 'id="missing"')],
+    ]) {
+        let failures = 0;
+        vm.runInNewContext(`(${testEpisodeListeningGuides.toString()})()`, {
+            PUBLIC_DIR, path,
+            fs: { readFileSync: (file, encoding) => mutate(fs.readFileSync(file, encoding)) },
+            assert: condition => { if (!condition) failures++; },
+        });
+        assert(failures > 0, `Listening guide checks reject ${name}`);
+    }
+}
+
+function testOptionalListeningGuides() {
+    const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'bg-listening-guides-'));
+    try {
+        for (const dir of ['layouts/post', 'layouts/_default', 'layouts/partials', 'content/post']) {
+            fs.mkdirSync(path.join(fixture, dir), { recursive: true });
+        }
+        fs.writeFileSync(path.join(fixture, 'hugo.toml'), 'baseURL="https://example.test/"\n[params]\ndate_format="2006-01-02"\n');
+        fs.writeFileSync(path.join(fixture, 'layouts/_default/baseof.html'), '{{ block "main" . }}{{ end }}');
+        for (const file of ['post/single', ...['episode_extras', 'episode_meta', 'podcast_controls', 'podlove', 'podlove_config', 'transcript_vtt'].map(name => `partials/${name}`)]) {
+            fs.copyFileSync(path.join(__dirname, '../layouts', `${file}.html`), path.join(fixture, 'layouts', `${file}.html`));
+        }
+        const cases = [
+            ['absent', '', true, false],
+            ['empty', 'hoereinstieg: ""', true, false],
+            ['null', 'hoereinstieg: null', true, false],
+            ['nochapters', 'hoereinstieg: "Ein Einstieg"', true, true],
+            ['noaudio', 'hoereinstieg: "Ein Einstieg"', false, true],
+            ['escaped', 'hoereinstieg: "<script>alert(1)</script> & Text"', true, true],
+        ];
+        for (const [name, guide, audio] of cases) {
+            fs.writeFileSync(path.join(fixture, 'content/post', `${name}.md`), `---\ntitle: Fixture\ndate: 2020-01-01\n${guide}\nchapters: unparsed.chapters.txt\n${audio ? 'audioformats: { ogg: fixture.ogg }\ntranscript: https://example.test/fixture-speech.json\n' : ''}---\nShownotes.\n`);
+        }
+        execFileSync('hugo', ['--minify'], { cwd: fixture, stdio: 'pipe' });
+        for (const [name, , audio, guide] of cases) {
+            const html = fs.readFileSync(path.join(fixture, 'public/post', name, 'index.html'), 'utf8');
+            const header = html.match(/<header>(.*?)<\/header>/s)[1];
+            assert(!header.includes('href=#kapitel') && !header.includes('href="#kapitel"') && !html.includes('episode-chapters'), `${name}: no chapter jump without rendered chapters`);
+            assert(header.includes('<p>') === guide && (!guide || name === 'escaped' || header.includes('Ein Einstieg')) && html.includes('Shownotes.'), `${name}: optional guide preserves shownotes and expected introduction`);
+            assert(html.includes('podlovePlayer') === audio && html.includes('Transkript (JSON)') === audio && html.includes('fixture.ogg') === audio, `${name}: player, audio and transcript remain available when audio exists`);
+            if (name === 'escaped') {
+                assert(/&lt;script(?:&gt;|>)alert\(1\)&lt;\/script(?:&gt;|>) &(?:amp;)? Text/.test(header) && !header.includes('<script>'), 'Listening guide escapes HTML');
+            }
+        }
+    } finally {
+        fs.rmSync(fixture, { recursive: true, force: true });
     }
 }
 
@@ -777,6 +839,8 @@ async function runTests() {
     testIssoExclusion();
     testArticleFrontMatter();
     testEpisodeListeningGuides();
+    testListeningGuideMutations();
+    testOptionalListeningGuides();
     testTranscripts();
     testSprechzeit();
     await testAudioLinks();

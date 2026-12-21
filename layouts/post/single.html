@@ -7,7 +7,12 @@
         </h1>
         {{ with .Params.hoereinstieg }}
         <p>{{ . }}</p>
+        {{ if $.Params.audioformats }}
+        {{ $meta := partial "episode_meta.html" (dict "page" $) }}
+        {{ if $meta.chapters }}
         <p><a href="#kapitel">Direkt zu den Kapiteln</a></p>
+        {{ end }}
+        {{ end }}
         {{ end }}
     </header>
 
