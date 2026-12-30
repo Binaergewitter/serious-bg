@@ -15,6 +15,7 @@ voices:
   ingo: true
   felix: true
   sebastian: false
+hoereinstieg: "Wie fühlt sich der Congress am neuen Ort an? Ingo und Felix berichten live vom 40C3 in den Hamburger Messehallen und vergleichen sie mit dem CCH und Leipzig."
 ---
 Wir berichten vom 40. Chaos Communication Congress in Hamburg und vergleichen den neuen Veranstaltungsort mit dem CCH und Leipzig. Thema sind außerdem die vollen Hallen, die Fotopolicy, Mitmachangebote, die Ticketsituation und das Projekt Teckids.
 In den Kongress-News geht es unter anderem um Anthropic, AudioCPP, das neue Jolla-Tablet und eine Backdoor in Anacron. Wir sprechen außerdem über Vorträge zu Bahnfunk und GSM-R-Sicherheit, humanoiden Robotern, Informationsfreiheit, Open Data und digitaler Souveränität sowie über weitere Projekte und Themen von PHP-Sicherheit bis hin zu 3D-Druck und Physiksimulationen.
@@ -98,3 +99,6 @@ In den Kongress-News geht es unter anderem um Anthropic, AudioCPP, das neue Joll
 ## Picks
 - [Jiggle Physics in Microsoft Excel (Video)]( https://www.youtube.com/watch?v=2v4gI2tIaNg )
 
+## Passend dazu
+
+- [Sondersendung #372 vom 39C3](/2025/12/30/binaergewitter-talk-number-372-sondersendung/#39c3)

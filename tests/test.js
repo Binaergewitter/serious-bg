@@ -753,6 +753,7 @@ function testEpisodeListeningGuides() {
         ["2026/10/17", 388, "Wie lebt eingestellte Open-Source-Software weiter?", "/2017/09/24/binaergewitter-spezial-7-nixos/"],
         ["2026/11/11", 389, "Wie setzt Sebastian KI beim Programmieren ein?", "/2026/10/17/binaergewitter-talk-number-388/#ai-der-woche"],
         ["2026/11/24", 390, "Wie lassen sich LFP-Heimspeicher mit Home Assistant überwachen?", "/2026/11/11/binaergewitter-talk-number-389/#mimimi-der-woche"],
+        ["2026/12/30", 393, "Wie fühlt sich der Congress am neuen Ort an?", "/2025/12/30/binaergewitter-talk-number-372-sondersendung/#39c3"],
     ];
     for (const [date, number, question, related] of pilots) {
         const html = fs.readFileSync(path.join(PUBLIC_DIR, date, `binaergewitter-talk-number-${number}`, "index.html"), "utf8");
