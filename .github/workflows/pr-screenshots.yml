@@ -28,6 +28,11 @@ jobs:
       # local server instead of production - otherwise the screenshot would
       # load the live site's CSS and hide the very change under review.
       - name: Build site
+        # As in the Dockerfile: most of the build's memory is short-lived garbage,
+        # so collect it only near the cap instead of all the time.
+        env:
+          GOGC: 'off'
+          GOMEMLIMIT: 3GiB
         run: hugo --minify --baseURL "http://localhost:8080/"
 
       - name: Setup Node
