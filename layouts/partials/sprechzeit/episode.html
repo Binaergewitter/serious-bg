@@ -26,34 +26,51 @@
     {{- $names = merge $names (dict $raw (partialCached "sprechzeit/canon.html" $raw $raw)) -}}
   {{- end -}}
 
+  {{- /* This loop runs ~1M times per build and is most of its CPU time, so every
+         template call counts: seconds, words and questions are tallied once per
+         run, and "HH:MM" is converted only when the minute changes.
+         A run is one speaker with less than a second of silence inside. */ -}}
   {{- $stats := newScratch -}}
   {{- $runs := slice -}}
   {{- $rn := "" -}}{{- $ra := 0.0 -}}{{- $rb := -1.0 -}}{{- $open := false -}}
-  {{- $end := 0.0 -}}{{- $prevEnd := -1.0 -}}{{- $gapLen := 0.0 -}}{{- $gapAt := 0.0 -}}
-  {{- range findRESubmatch `(?m)^(\d+):(\d+):([\d.]+) --> (\d+):(\d+):([\d.]+)[^\n]*\n(?:<v ([^>]*)>)?((?:[^\n]+\n?)*)` $text -}}
-    {{- $a := add (mul (float (index . 1)) 3600) (mul (float (index . 2)) 60) (float (index . 3)) -}}
-    {{- $b := add (mul (float (index . 4)) 3600) (mul (float (index . 5)) 60) (float (index . 6)) -}}
+  {{- $sec := 0.0 -}}{{- $said := "" -}}
+  {{- $hm := "" -}}{{- $hmSec := 0.0 -}}
+  {{- $prevEnd := 0.0 -}}{{- $gapLen := 0.0 -}}{{- $gapAt := 0.0 -}}
+  {{- range findRESubmatch `(?m)^(\d+:\d+):([\d.]+) --> (\d+:\d+):([\d.]+)[^\n]*\n(?:<v ([^>]*)>)?((?:[^\n]+\n?)*)` $text -}}
+    {{- $t := index . 1 -}}
+    {{- if ne $t $hm -}}{{- $hm = $t -}}{{- $p := split $t ":" -}}{{- $hmSec = add (mul (float (index $p 0)) 3600) (mul (float (index $p 1)) 60) -}}{{- end -}}
+    {{- $a := add $hmSec (float (index . 2)) -}}
+    {{- $t = index . 3 -}}
+    {{- if ne $t $hm -}}{{- $hm = $t -}}{{- $p := split $t ":" -}}{{- $hmSec = add (mul (float (index $p 0)) 3600) (mul (float (index $p 1)) 60) -}}{{- end -}}
+    {{- $b := add $hmSec (float (index . 4)) -}}
     {{- if lt $b $a -}}{{- $t := $a -}}{{- $a = $b -}}{{- $b = $t -}}{{- end -}}
-    {{- $n := index $names (index . 7) -}}
-    {{- $body := index . 8 -}}
-    {{- $stats.Add (print "s" $n) (sub $b $a) -}}
-    {{- $stats.Add (print "w" $n) (countwords $body) -}}
-    {{- /* Most cues have no question: skip key formatting and the tally update. */ -}}
-    {{- with strings.Count "?" $body -}}{{- $stats.Add (print "q" $n) . -}}{{- end -}}
-    {{- if and (ge $prevEnd 0.0) (gt (sub $a $prevEnd) $gapLen) -}}
-      {{- $gapLen = sub $a $prevEnd -}}{{- $gapAt = $prevEnd -}}
+    {{- $n := index $names (index . 5) -}}
+    {{- if $open -}}
+      {{- $gap := sub $a $prevEnd -}}
+      {{- if gt $gap $gapLen -}}{{- $gapLen = $gap -}}{{- $gapAt = $prevEnd -}}{{- end -}}
     {{- end -}}
     {{- if gt $b $prevEnd -}}{{- $prevEnd = $b -}}{{- end -}}
-    {{- if gt $b $end -}}{{- $end = $b -}}{{- end -}}
-    {{- /* a run is one speaker with less than a second of silence inside */ -}}
     {{- if and $open (eq $rn $n) (lt (sub $a $rb) 1.0) -}}
       {{- if gt $b $rb -}}{{- $rb = $b -}}{{- end -}}
+      {{- $sec = add $sec (sub $b $a) -}}
+      {{- $said = print $said "\n" (index . 6) -}}
     {{- else -}}
-      {{- if $open -}}{{- $runs = $runs | append (dict "n" $rn "a" $ra "b" $rb) -}}{{- end -}}
+      {{- if $open -}}
+        {{- $runs = $runs | append (dict "n" $rn "a" $ra "b" $rb) -}}
+        {{- $stats.Add (print "s" $rn) $sec -}}
+        {{- $stats.Add (print "w" $rn) (countwords $said) -}}
+        {{- with strings.Count "?" $said -}}{{- $stats.Add (print "q" $rn) . -}}{{- end -}}
+      {{- end -}}
       {{- $rn = $n -}}{{- $ra = $a -}}{{- $rb = $b -}}{{- $open = true -}}
+      {{- $sec = sub $b $a -}}{{- $said = index . 6 -}}
     {{- end -}}
   {{- end -}}
-  {{- if $open -}}{{- $runs = $runs | append (dict "n" $rn "a" $ra "b" $rb) -}}{{- end -}}
+  {{- if $open -}}
+    {{- $runs = $runs | append (dict "n" $rn "a" $ra "b" $rb) -}}
+    {{- $stats.Add (print "s" $rn) $sec -}}
+    {{- $stats.Add (print "w" $rn) (countwords $said) -}}
+    {{- with strings.Count "?" $said -}}{{- $stats.Add (print "q" $rn) . -}}{{- end -}}
+  {{- end -}}
 
   {{- /* speakers with at least a second, most speaking time first */ -}}
   {{- $people := slice -}}
@@ -143,7 +160,7 @@
       "tokens" (delimit (union $all $all) " ")
       "words" $words
       "data" (merge
-        (dict "dur" (math.Round $end) "gap" (slice (math.Round $gapLen) (math.Round $gapAt)))
+        (dict "dur" (math.Round $prevEnd) "gap" (slice (math.Round $gapLen) (math.Round $gapAt)))
         (printf `{"who":[%s],"segsDelta":[%s]}` (delimit $who ",") (delimit $segs ",") | transform.Unmarshal)) -}}
 {{- end -}}
 {{- return $out -}}

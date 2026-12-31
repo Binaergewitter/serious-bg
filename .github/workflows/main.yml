@@ -25,6 +25,11 @@ jobs:
           extended: true
       
       - name: Build site
+        # As in the Dockerfile: most of the build's memory is short-lived garbage,
+        # so collect it only near the cap instead of all the time.
+        env:
+          GOGC: 'off'
+          GOMEMLIMIT: 3GiB
         run: hugo --minify
       
       - name: Run tests
