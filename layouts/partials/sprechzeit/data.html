@@ -27,6 +27,6 @@
         "player" $player.RelPermalink) (dict "hash" $numbers.hash "data" $numbers.data "words" $numbers.words)) -}}
   {{- end -}}
 {{- end -}}
-{{- $json := dict "episodes" $episodes "terms" site.Data.sprechzeit.terms "aliases" site.Data.sprechzeit.aliases | jsonify -}}
+{{- $json := dict "episodes" $episodes "terms" hugo.Data.sprechzeit.terms "aliases" hugo.Data.sprechzeit.aliases | jsonify -}}
 {{- /* written out by a partial: building 146k lines with append is quadratic */ -}}
 {{- return dict "json" $json "words" (partial "sprechzeit/word-lines.html" $postings.Values) -}}

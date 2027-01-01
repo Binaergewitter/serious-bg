@@ -120,7 +120,7 @@
 
   {{- /* term counts, one scan per group */ -}}
   {{- $words := dict -}}
-  {{- range $group, $terms := site.Data.sprechzeit.terms -}}
+  {{- range $group, $terms := hugo.Data.sprechzeit.terms -}}
     {{- $speakers := eq $group "swear" -}}
     {{- $off := cond $speakers 2 1 -}}
     {{- $re := partialCached "sprechzeit/term-regex.html" (dict "group" $group "speakers" $speakers) $group -}}

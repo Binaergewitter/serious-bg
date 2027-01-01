@@ -7,7 +7,7 @@ this file covers what you need to change the code safely.
 
 ## Stack at a glance
 
-- **Hugo v0.154.2 extended.** CI and the Dockerfile pin this version, so use the same one locally.
+- **Hugo v0.174.0.** CI and the Dockerfile pin this version, so use the same one locally.
   Templates are Go templates with no npm/JS build step.
 - **Content mounts** (`hugo.toml` `[module]`): `articles/` becomes `content/post`, `pages/` becomes
   `content/pages`, and `static/img` is also served as `/images`.
