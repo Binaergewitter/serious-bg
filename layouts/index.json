@@ -1,5 +1,5 @@
 {{- $searchIndex := slice -}}
-{{- range .Site.AllPages -}}
+{{- range .Site.Pages -}}
   {{- if and .Title .Permalink (or (eq .Section "post") (eq .Section "pages")) -}}
     {{- $entry := dict
         "title" .Title

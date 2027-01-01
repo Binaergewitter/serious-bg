@@ -6,7 +6,7 @@
        header match has to stop short of the cue's first word so that the
        newline or the ">" of the <v> tag stays available as its boundary. */ -}}
 {{- $alts := slice -}}
-{{- range index site.Data.sprechzeit.terms .group -}}
+{{- range index hugo.Data.sprechzeit.terms .group -}}
   {{- $alts = $alts | append (printf "(%s)" (index . 1)) -}}
 {{- end -}}
 {{- $re := printf `(?:^|\P{L})(?:%s)(\p{L}*)` (delimit $alts "|") -}}

@@ -3,7 +3,7 @@ relativeURLs = false
 canonifyURLs = false
 uglyURLs = false
 disablePathToLower = true
-languageCode = "de"
+locale = "de"
 title = "Binärgewitter"
 
 [outputs]
@@ -106,3 +106,9 @@ title = "Binärgewitter"
   [markup.goldmark]
     [markup.goldmark.renderer]
       unsafe = true
+    # Hugo's own link template (the default since v0.171) leaves Markdown escapes
+    # in the URL: wiki/Mu_\(letter\) would link to Mu_%5C%28letter%5C%29.
+    [markup.goldmark.renderHooks.link]
+      useEmbedded = "never"
+    [markup.goldmark.renderHooks.image]
+      useEmbedded = "never"

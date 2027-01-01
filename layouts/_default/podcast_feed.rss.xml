@@ -10,7 +10,7 @@
     <title>{{ .Title }}</title>
     <link>{{ .Site.BaseURL }}</link>
     <description>{{ .Site.Params.description }}</description>
-    {{ with .Site.LanguageCode }}<language>{{ . }}</language>{{ end }}
+    {{ with .Site.Language.Locale }}<language>{{ . }}</language>{{ end }}
     <copyright>Creative Commons BY-SA 3.0 DE</copyright>
     {{ $pages := where .Site.RegularPages "Section" "post" }}
     {{ $category := .Params.category_name }}

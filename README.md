@@ -19,7 +19,7 @@ The official blog for the [Binärgewitter](https://blog.binaergewitter.de/) podc
 
 ### Prerequisites
 
-- [Hugo](https://gohugo.io/installation/) v0.154.2 (extended), the version CI and the Dockerfile use
+- [Hugo](https://gohugo.io/installation/) v0.174.0, the version CI and the Dockerfile use
 - Node.js to run the tests
 - Python 3 for the new-episode script (optional)
 
